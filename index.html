@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30 Mathematical Concepts in AI</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #161d2e;
+    --border: #1e2d45;
+    --accent1: #4fffb0;
+    --accent2: #00cfff;
+    --accent3: #ff6b6b;
+    --accent4: #ffd166;
+    --text: #e8f0fe;
+    --muted: #7a90b0;
+    --tag-bg: #1a2540;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── GRID BG ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,255,176,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,255,176,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 80px 40px 60px;
+    z-index: 1;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 20px;
+    display: inline-block;
+    padding: 6px 16px;
+    border: 1px solid rgba(79,255,176,0.25);
+    border-radius: 2px;
+  }
+
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.8rem, 6vw, 5.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    background: linear-gradient(135deg, #e8f0fe 0%, var(--accent2) 50%, var(--accent1) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 24px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    background: var(--tag-bg);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent1);
+    color: var(--accent1);
+    background: rgba(79,255,176,0.06);
+  }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    padding: 0 32px 80px;
+    max-width: 1440px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent2);
+    box-shadow: 0 12px 40px rgba(0,207,255,0.1);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-line, linear-gradient(90deg, var(--accent1), var(--accent2)));
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+    background: var(--tag-bg);
+    border: 1px solid var(--border);
+  }
+
+  .card h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 1.25;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .card .formula {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--accent1);
+    background: rgba(79,255,176,0.06);
+    border: 1px solid rgba(79,255,176,0.15);
+    border-radius: 3px;
+    padding: 8px 12px;
+    margin: 12px 0;
+    line-height: 1.6;
+    word-break: break-all;
+  }
+
+  .card p {
+    font-size: 0.88rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* ── COLOUR ACCENT VARIANTS ── */
+  .card[data-cat="linear-algebra"] { --accent-line: linear-gradient(90deg,#4fffb0,#00cfff); }
+  .card[data-cat="calculus"]        { --accent-line: linear-gradient(90deg,#00cfff,#7b5ea7); }
+  .card[data-cat="probability"]     { --accent-line: linear-gradient(90deg,#ffd166,#ff6b6b); }
+  .card[data-cat="optimization"]    { --accent-line: linear-gradient(90deg,#ff6b6b,#ff9a3c); }
+  .card[data-cat="statistics"]      { --accent-line: linear-gradient(90deg,#a29bfe,#6c5ce7); }
+  .card[data-cat="information"]     { --accent-line: linear-gradient(90deg,#00b894,#00cec9); }
+
+  .card[data-cat="linear-algebra"] .tag { color: var(--accent1); border-color: rgba(79,255,176,0.3); }
+  .card[data-cat="calculus"]        .tag { color: var(--accent2); border-color: rgba(0,207,255,0.3); }
+  .card[data-cat="probability"]     .tag { color: var(--accent4); border-color: rgba(255,209,102,0.3); }
+  .card[data-cat="optimization"]    .tag { color: var(--accent3); border-color: rgba(255,107,107,0.3); }
+  .card[data-cat="statistics"]      .tag { color: #a29bfe; border-color: rgba(162,155,254,0.3); }
+  .card[data-cat="information"]     .tag { color: #00b894; border-color: rgba(0,184,148,0.3); }
+
+  /* ── HIDE ── */
+  .card.hidden { display: none; }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 30px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    border-top: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,14,26,0.88);
+    backdrop-filter: blur(6px);
+    z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 40px;
+    max-width: 560px;
+    width: 100%;
+    position: relative;
+    transform: translateY(20px);
+    transition: transform 0.25s ease;
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-close {
+    position: absolute; top: 16px; right: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    color: var(--muted);
+    cursor: pointer;
+    background: none; border: none;
+  }
+
+  .modal h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 8px;
+    margin-top: 16px;
+    color: var(--text);
+  }
+
+  .modal .formula {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent1);
+    background: rgba(79,255,176,0.06);
+    border: 1px solid rgba(79,255,176,0.15);
+    border-radius: 3px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    line-height: 1.7;
+    word-break: break-all;
+  }
+
+  .modal p { font-size: 0.93rem; color: var(--muted); line-height: 1.75; }
+  .modal .use-case {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .modal .use-case strong { color: var(--accent4); font-weight: 600; }
+
+  @media (max-width: 600px) {
+    .grid { padding: 0 16px 60px; grid-template-columns: 1fr; }
+    .hero { padding: 60px 20px 40px; }
+    .filter-bar { padding: 0 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="hero-eyebrow">Reference · 30 Concepts</span>
+  <h1>Mathematics<br><em>of Artificial Intelligence</em></h1>
+  <p>A concise reference to the foundational mathematical concepts underpinning modern machine learning and deep learning.</p>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="linear-algebra">Linear Algebra</button>
+  <button class="filter-btn" data-filter="calculus">Calculus</button>
+  <button class="filter-btn" data-filter="probability">Probability</button>
+  <button class="filter-btn" data-filter="optimization">Optimization</button>
+  <button class="filter-btn" data-filter="statistics">Statistics</button>
+  <button class="filter-btn" data-filter="information">Information Theory</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>30 Mathematical Concepts in AI &nbsp;·&nbsp; Click any card to expand</footer>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+const concepts = [
+  // ── LINEAR ALGEBRA ──
+  {
+    cat: "linear-algebra", n: "01", tag: "Linear Algebra",
+    title: "Dot Product",
+    formula: "a · b = Σ aᵢbᵢ = |a||b| cos θ",
+    short: "Scalar measure of similarity between two vectors.",
+    detail: "The dot product maps two vectors onto a scalar, encoding both magnitude and angular alignment. In neural networks every neuron computes a weighted dot product of its inputs. High cosine similarity (θ → 0) underlies attention scores and recommendation systems.",
+    use: "Neuron activations, cosine similarity, attention mechanisms"
+  },
+  {
+    cat: "linear-algebra", n: "02", tag: "Linear Algebra",
+    title: "Matrix Multiplication",
+    formula: "C[i,j] = Σₖ A[i,k] · B[k,j]",
+    short: "Composing linear transformations; the backbone of forward passes.",
+    detail: "Matrix multiplication encodes the composition of linear maps. Every fully-connected layer evaluates Y = XW + b, which is a batched matrix multiply. Efficient BLAS/cuBLAS implementations of this operation are why GPUs dominate deep learning.",
+    use: "Dense layers, transformers, convolution unrolling"
+  },
+  {
+    cat: "linear-algebra", n: "03", tag: "Linear Algebra",
+    title: "Eigendecomposition",
+    formula: "Av = λv  →  A = QΛQ⁻¹",
+    short: "Reveals the principal axes and scaling factors of a linear map.",
+    detail: "Eigenvectors are directions unchanged by transformation A; eigenvalues λ are their scaling factors. PCA rotates data into the eigenbasis of its covariance matrix, ordering components by variance. Stability of RNNs depends on the spectral radius (largest |λ|) of recurrent weight matrices.",
+    use: "PCA, spectral clustering, RNN stability analysis"
+  },
+  {
+    cat: "linear-algebra", n: "04", tag: "Linear Algebra",
+    title: "Singular Value Decomposition",
+    formula: "A = UΣVᵀ   (Σ diagonal, U/V orthonormal)",
+    short: "Optimal low-rank approximation of any matrix.",
+    detail: "SVD decomposes an m×n matrix into orthonormal bases U, V and a diagonal matrix of singular values. Truncating to top-k singular values yields the best rank-k approximation in Frobenius norm. LoRA (Low-Rank Adaptation) for LLMs fine-tuning exploits this geometry.",
+    use: "Dimensionality reduction, LoRA fine-tuning, collaborative filtering"
+  },
+  {
+    cat: "linear-algebra", n: "05", tag: "Linear Algebra",
+    title: "Norms ‖·‖",
+    formula: "‖x‖ₚ = (Σ|xᵢ|ᵖ)^(1/p)   p=1,2,∞",
+    short: "Measures of vector magnitude used in regularisation.",
+    detail: "L2 norm (Euclidean distance) appears in weight decay and ridge regression. L1 norm induces sparsity (LASSO). The Frobenius norm generalises L2 to matrices. Batch-normalisation divides by L2 norm of activations.",
+    use: "Regularisation (L1/L2), gradient clipping, BatchNorm"
+  },
+  // ── CALCULUS ──
+  {
+    cat: "calculus", n: "06", tag: "Calculus",
+    title: "Gradient",
+    formula: "∇f(x) = [∂f/∂x₁, ..., ∂f/∂xₙ]ᵀ",
+    short: "Direction of steepest ascent in parameter space.",
+    detail: "The gradient generalises the derivative to multivariate functions. Its negative points toward the local minimum, providing the update direction for gradient descent. All first-order optimisers (SGD, Adam) consume gradient information.",
+    use: "All gradient-based optimisation; backpropagation"
+  },
+  {
+    cat: "calculus", n: "07", tag: "Calculus",
+    title: "Chain Rule",
+    formula: "∂L/∂xᵢ = Σⱼ (∂L/∂yⱼ)(∂yⱼ/∂xᵢ)",
+    short: "Enables gradient flow through composed functions.",
+    detail: "Backpropagation is the repeated application of the chain rule over the computation graph. Each layer receives upstream gradients and multiplies them by its local Jacobian to pass gradients further back. Without the chain rule, training deep networks would be impossible.",
+    use: "Backpropagation, automatic differentiation"
+  },
+  {
+    cat: "calculus", n: "08", tag: "Calculus",
+    title: "Jacobian Matrix",
+    formula: "J[i,j] = ∂fᵢ/∂xⱼ",
+    short: "First-order derivatives of a vector-valued function.",
+    detail: "The Jacobian encodes how each output dimension changes with each input dimension. In batch backprop, vector-Jacobian products (VJPs) are computed rather than full Jacobians to avoid O(n²) memory. JAX and PyTorch implement efficient VJP/JVP primitives.",
+    use: "Automatic differentiation, sensitivity analysis"
+  },
+  {
+    cat: "calculus", n: "09", tag: "Calculus",
+    title: "Taylor Expansion",
+    formula: "f(x+δ) ≈ f(x) + ∇f·δ + ½δᵀHδ + …",
+    short: "Local polynomial approximation of any smooth function.",
+    detail: "First-order Taylor expansion justifies gradient descent as a local linear model of the loss. Second-order methods (Newton, natural gradient) use the Hessian H term to capture curvature. Many learning-rate schedules and adaptive methods are motivated by second-order analysis.",
+    use: "Optimiser analysis, Newton methods, pruning sensitivity"
+  },
+  {
+    cat: "calculus", n: "10", tag: "Calculus",
+    title: "Convolution",
+    formula: "(f * g)(t) = ∫ f(τ)g(t-τ)dτ",
+    short: "Sliding inner-product operation for feature extraction.",
+    detail: "Discrete convolution applied to image patches implements translation-equivariant feature detection. A convolutional layer with k filters is mathematically a collection of k cross-correlations. Parameter sharing reduces parameters from O(n²) to O(k²), enabling deep CNNs.",
+    use: "CNNs, audio processing, sequence modelling (TCN)"
+  },
+  // ── PROBABILITY ──
+  {
+    cat: "probability", n: "11", tag: "Probability",
+    title: "Bayes' Theorem",
+    formula: "P(H|E) = P(E|H)P(H) / P(E)",
+    short: "Updates beliefs given observed evidence.",
+    detail: "Bayesian inference frames learning as posterior estimation. The prior P(H) encodes initial beliefs; the likelihood P(E|H) scores how well H explains data; the posterior P(H|E) is the updated belief. Variational autoencoders and Bayesian neural nets exploit this framework.",
+    use: "Bayesian deep learning, VAE, naïve Bayes classifier"
+  },
+  {
+    cat: "probability", n: "12", tag: "Probability",
+    title: "Gaussian Distribution",
+    formula: "N(x;μ,σ²) = exp(-(x-μ)²/2σ²) / √(2πσ²)",
+    short: "The ubiquitous bell-curve prior in machine learning.",
+    detail: "Weight initialisation (Xavier/He), latent spaces in VAEs, and noise models in regression all assume Gaussians. The Central Limit Theorem justifies its prevalence. Gaussian processes use it as a function-space prior for Bayesian regression.",
+    use: "Weight init, VAE latent space, regression noise model"
+  },
+  {
+    cat: "probability", n: "13", tag: "Probability",
+    title: "Expectation & Variance",
+    formula: "E[X]=∫xp(x)dx  ·  Var(X)=E[(X-μ)²]",
+    short: "First and second moments characterising a distribution.",
+    detail: "Stochastic gradient descent minimises the expected loss E[L]. Variance of gradients motivates batch normalisation and gradient variance-reduction techniques (SVRG, SARAH). The bias–variance trade-off is the central diagnostic of model generalisation.",
+    use: "SGD analysis, bias–variance trade-off, BatchNorm"
+  },
+  {
+    cat: "probability", n: "14", tag: "Probability",
+    title: "Softmax",
+    formula: "σ(z)ᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)",
+    short: "Converts logits to a valid probability distribution.",
+    detail: "Softmax is the exponential-family canonical link for categorical variables. Temperature scaling (dividing z by τ) sharpens (τ<1) or flattens (τ>1) predictions. Attention scores in transformers use a dot-product followed by softmax.",
+    use: "Classification output, attention, knowledge distillation"
+  },
+  {
+    cat: "probability", n: "15", tag: "Probability",
+    title: "KL Divergence",
+    formula: "D_KL(P‖Q) = Σ P(x) log[P(x)/Q(x)]",
+    short: "Asymmetric divergence measuring how P departs from Q.",
+    detail: "KL divergence is the regularisation term in the VAE ELBO, penalising the posterior from drifting far from the prior. It is non-symmetric: D_KL(P‖Q) ≠ D_KL(Q‖P). The forward KL is mean-seeking; the reverse KL is mode-seeking.",
+    use: "VAE regularisation, knowledge distillation, RL policy gradients"
+  },
+  // ── OPTIMIZATION ──
+  {
+    cat: "optimization", n: "16", tag: "Optimization",
+    title: "Gradient Descent",
+    formula: "θ ← θ − η ∇L(θ)",
+    short: "Iterative parameter update in the direction of steepest descent.",
+    detail: "Gradient descent is the core parameter update rule. The learning rate η controls step size. Stochastic GD uses mini-batch gradients to reduce computation per step and adds implicit regularisation via noise. All Adam-family optimisers extend this base update.",
+    use: "Training all neural networks"
+  },
+  {
+    cat: "optimization", n: "17", tag: "Optimization",
+    title: "Momentum",
+    formula: "v ← βv − η∇L  ·  θ ← θ + v",
+    short: "Exponential moving average of gradients to smooth updates.",
+    detail: "Momentum accumulates velocity in parameter space, dampening oscillations across ravines while accelerating along shallow curvature. Nesterov momentum computes the gradient at the lookahead position, providing a theoretical convergence advantage.",
+    use: "SGD+momentum, NAG, training deep CNNs"
+  },
+  {
+    cat: "optimization", n: "18", tag: "Optimization",
+    title: "Adam Optimiser",
+    formula: "m=β₁m+(1-β₁)g  ·  v=β₂v+(1-β₂)g²  ·  θ-=η·m̂/√(v̂+ε)",
+    short: "Adaptive learning rates via first and second moment estimates.",
+    detail: "Adam maintains per-parameter first moment (mean) m and second moment (uncentered variance) v estimates, applies bias corrections m̂, v̂, and scales the update by the inverse square root of v. Variants include AdamW (decoupled weight decay), Adan, and Lion.",
+    use: "Default optimiser for transformers and LLMs"
+  },
+  {
+    cat: "optimization", n: "19", tag: "Optimization",
+    title: "Learning Rate Schedule",
+    formula: "η(t) = η₀ · f(t)   e.g. cosine: ½[1+cos(πt/T)]",
+    short: "Annealing strategy to navigate the loss landscape.",
+    detail: "Warmup followed by cosine annealing is the standard schedule for transformer pre-training. Cyclical learning rates (CLR) exploit the loss surface topology. Learning rate warm-up is critical for Adam stability in the early training phase of large models.",
+    use: "LLM pre-training, fine-tuning, superconvergence"
+  },
+  {
+    cat: "optimization", n: "20", tag: "Optimization",
+    title: "Lagrangian / Constrained Optimisation",
+    formula: "L(x,λ) = f(x) + λg(x)   KKT: ∇f = -λ∇g",
+    short: "Optimising under equality or inequality constraints.",
+    detail: "Lagrange multipliers incorporate hard constraints into the objective. The KKT conditions extend this to inequality constraints with complementary slackness. Constrained optimisation underlies SVMs (margin maximisation with slack constraints) and safe RL (policy constraints).",
+    use: "SVM training, safe RL, constrained fine-tuning"
+  },
+  // ── STATISTICS ──
+  {
+    cat: "statistics", n: "21", tag: "Statistics",
+    title: "Maximum Likelihood Estimation",
+    formula: "θ* = argmax Σᵢ log p(xᵢ | θ)",
+    short: "Estimating parameters that best explain observed data.",
+    detail: "MLE is the statistical foundation for training most generative models. Minimising cross-entropy loss in classification is equivalent to MLE under a categorical likelihood. Regularised MLE (adding a prior log P(θ)) corresponds to MAP estimation.",
+    use: "Generative model training, cross-entropy loss, MLE = ERM"
+  },
+  {
+    cat: "statistics", n: "22", tag: "Statistics",
+    title: "Bias–Variance Trade-off",
+    formula: "E[(ŷ-y)²] = Bias² + Variance + σ²_noise",
+    short: "Irreducible tension between underfitting and overfitting.",
+    detail: "High bias (underfitting) arises from overly simple models; high variance (overfitting) from models that memorise noise. Regularisation, ensembling (reduces variance), and boosting (reduces bias) navigate this trade-off. Neural scaling laws reveal how both shrink with more data and parameters.",
+    use: "Model selection, regularisation, ensemble methods"
+  },
+  {
+    cat: "statistics", n: "23", tag: "Statistics",
+    title: "Central Limit Theorem",
+    formula: "X̄ₙ → N(μ, σ²/n)  as n → ∞",
+    short: "Sample means converge to Gaussian regardless of source distribution.",
+    detail: "CLT justifies treating mini-batch gradient estimates as approximately Gaussian, enabling learning-rate analysis. It underpins the Gaussian assumption in many noise models and guarantees that averaging predictions in ensembles reduces variance proportionally to ensemble size.",
+    use: "Mini-batch gradient analysis, ensemble averaging"
+  },
+  {
+    cat: "statistics", n: "24", tag: "Statistics",
+    title: "Correlation & Covariance",
+    formula: "Cov(X,Y) = E[(X-μₓ)(Y-μᵧ)]  ·  ρ = Cov/σₓσᵧ",
+    short: "Quantifying linear dependence between random variables.",
+    detail: "The covariance matrix of features drives PCA and Gaussian process kernels. Batch normalisation decorrelates feature activations by standardising them. Attention matrices in transformers implicitly compute feature covariance across token positions.",
+    use: "PCA, feature engineering, normalisation"
+  },
+  {
+    cat: "statistics", n: "25", tag: "Statistics",
+    title: "Hypothesis Testing / p-value",
+    formula: "p = P(T ≥ t_obs | H₀)",
+    short: "Probability of observing data at least as extreme under the null.",
+    detail: "Hypothesis testing compares model variants in ablation studies and A/B experiments. Permutation tests are preferred over t-tests for non-Gaussian metrics (accuracy, F1). Bonferroni correction guards against false discoveries when testing many hyperparameter configurations.",
+    use: "Ablation studies, A/B testing model variants"
+  },
+  // ── INFORMATION THEORY ──
+  {
+    cat: "information", n: "26", tag: "Information Theory",
+    title: "Shannon Entropy",
+    formula: "H(X) = − Σ p(x) log₂ p(x)",
+    short: "Average information (uncertainty) in a distribution.",
+    detail: "Entropy measures the irreducible uncertainty of a random variable. A uniform distribution over n classes has maximum entropy log₂ n bits. Decision trees split on the feature that maximally reduces entropy (information gain). High-entropy targets are harder to learn.",
+    use: "Decision trees, uncertainty quantification, tokenisation"
+  },
+  {
+    cat: "information", n: "27", tag: "Information Theory",
+    title: "Cross-Entropy Loss",
+    formula: "H(p,q) = − Σ p(x) log q(x)",
+    short: "The workhorse loss function for classification.",
+    detail: "Cross-entropy measures the average coding cost when using predicted distribution q to encode true distribution p. It decomposes as H(p) + D_KL(p‖q), so minimising it minimises KL divergence from the true distribution. Binary cross-entropy is the sigmoid case.",
+    use: "Classification, language model training (next-token prediction)"
+  },
+  {
+    cat: "information", n: "28", tag: "Information Theory",
+    title: "Mutual Information",
+    formula: "I(X;Y) = H(X) + H(Y) − H(X,Y)",
+    short: "Reduction in uncertainty about X given knowledge of Y.",
+    detail: "Mutual information captures non-linear statistical dependence beyond covariance. The Information Bottleneck principle uses MI to explain deep representations: networks should maximally compress input X while preserving MI with label Y. MINE estimates MI using neural networks.",
+    use: "Feature selection, information bottleneck, contrastive SSL"
+  },
+  {
+    cat: "information", n: "29", tag: "Information Theory",
+    title: "ELBO (Variational Lower Bound)",
+    formula: "ELBO = E_q[log p(x|z)] − D_KL(q(z|x) ‖ p(z))",
+    short: "Tractable lower bound on the log-marginal likelihood.",
+    detail: "The ELBO is the objective of variational inference. It trades off reconstruction quality (first term) against regularisation of the posterior (KL term). VAEs maximise ELBO; diffusion models can also be derived as hierarchical ELBOs with Markovian structure.",
+    use: "VAE training, variational inference, diffusion models"
+  },
+  {
+    cat: "information", n: "30", tag: "Information Theory",
+    title: "Fisher Information",
+    formula: "F(θ) = E[(∂ log p(x;θ)/∂θ)²]",
+    short: "Curvature of the log-likelihood; a natural metric on parameter space.",
+    detail: "The Fisher Information Matrix (FIM) defines the natural gradient, an update in the Riemannian geometry of statistical manifolds. Natural gradient descent (NGD) and K-FAC approximate the FIM for deep networks. The Cramér–Rao bound states 1/F is the minimum variance of any unbiased estimator.",
+    use: "Natural gradient descent, K-FAC, continual learning (EWC)"
+  },
+];
+
+const grid = document.getElementById('grid');
+const modal = document.getElementById('modal');
+const modalContent = document.getElementById('modal-content');
+
+// Render cards
+concepts.forEach((c, i) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.cat = c.cat;
+  card.style.animationDelay = `${i * 0.04}s`;
+  card.innerHTML = `
+    <div class="card-num"><span>${c.n} / 30</span><span class="tag">${c.tag}</span></div>
+    <h2>${c.title}</h2>
+    <div class="formula">${c.formula}</div>
+    <p>${c.short}</p>
+  `;
+  card.addEventListener('click', () => openModal(c));
+  grid.appendChild(card);
+});
+
+// Filter
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.card').forEach(card => {
+      card.classList.toggle('hidden', f !== 'all' && card.dataset.cat !== f);
+    });
+  });
+});
+
+// Modal
+function openModal(c) {
+  modalContent.innerHTML = `
+    <div class="card-num" style="margin-bottom:8px"><span>${c.n} / 30</span><span class="tag" style="color:var(--accent2);border-color:rgba(0,207,255,0.3)">${c.tag}</span></div>
+    <h3>${c.title}</h3>
+    <div class="formula">${c.formula}</div>
+    <p>${c.detail}</p>
+    <div class="use-case"><strong>Key Applications:</strong> ${c.use}</div>
+  `;
+  modal.classList.add('open');
+}
+
+document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+</script>
+</body>
+</html>
